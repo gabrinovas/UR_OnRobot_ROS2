@@ -13,7 +13,7 @@ launch_arguments:
     description: Cell the robot stands in (a file of ur_workspace_description/config/cells).
   onrobot_type:
     default: 2fg7
-    description: OnRobot gripper on the flange.
+    description: OnRobot gripper on the flange, or none for a bare flange (nothing of a gripper is started).
   include_gripper_ros2_control:
     default: true
     description: >-

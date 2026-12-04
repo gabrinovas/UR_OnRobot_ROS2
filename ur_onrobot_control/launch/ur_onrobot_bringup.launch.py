@@ -10,7 +10,8 @@ Run a whole cell, simulated or real.
 
 Starts the joint state merger, the single robot_state_publisher (arm, gripper and furniture), the
 driver of the arm, the driver of the gripper in a controller manager of its own, the safety
-watchdog and RViz. Every value comes from config/bringup.yaml.
+watchdog and RViz. Every value comes from config/bringup.yaml. With a bare flange (onrobot_type is
+the no_gripper of ur_onrobot_description) nothing of the gripper is started.
 """
 
 from launch import LaunchDescription
@@ -19,12 +20,12 @@ from launch.logging import get_logger
 from launch.substitutions import Command
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-from onrobot_description.config_loader import package_file, require
-from onrobot_description.grippers import gripper_names
+from onrobot_description.config_loader import ConfigError, package_file, require
 from onrobot_description.launch_arguments import as_launch_text, declare_arguments
 from ur_onrobot_control.config import control_config, include, is_true, launch_values
 from ur_onrobot_control.config import PACKAGE, section, ur_types
-from ur_onrobot_description.description_command import robot_description_command
+from ur_onrobot_description.description_command import has_gripper, robot_description_command
+from ur_onrobot_description.description_command import tool_names
 from ur_workspace_description.cells import cell_names
 from ur_workspace_description.robot_choice import report, resolve_robot
 
@@ -51,7 +52,12 @@ def launch_setup(context, *args, **kwargs):
     config = control_config('bringup')
     values = resolved_values(context, config)
     simulated = is_true(values['use_fake_hardware'])
-    gripper_alone = is_true(values['launch_onrobot'])
+    with_gripper = has_gripper(values['onrobot_type'])
+    gripper_alone = with_gripper and is_true(values['launch_onrobot'])
+    if is_true(values['launch_watchdog']) and not with_gripper:
+        raise ConfigError(
+            '[Fail-Fast] The safety watchdog holds a gripper: launch_watchdog:=true needs one, '
+            f"and onrobot_type is '{values['onrobot_type']}' (a bare flange)")
     topics = section(config, 'joint_states')
     ur_driver = section(config, 'ur_driver')
     gripper_driver = section(config, 'gripper_driver')
@@ -67,7 +73,8 @@ def launch_setup(context, *args, **kwargs):
     actions = [
         LogInfo(msg=(
             f"Cell '{values['cell']}': {values['ur_type']} with {values['onrobot_type']}, "
-            + ('simulated' if simulated else f"real robot at {values['robot_ip']}"))),
+            + ('simulated' if simulated else f"real robot at {values['robot_ip']}")
+            + ('' if with_gripper else ' (bare flange: nothing of a gripper is started)'))),
         Node(package=PACKAGE, executable='joint_state_merger.py', name='joint_state_merger',
              output='screen',
              parameters=[package_file(PACKAGE, require(config, 'merger_config')),
@@ -95,7 +102,7 @@ def launch_setup(context, *args, **kwargs):
             'launch_robot_state_publisher':
                 as_launch_text(require(ur_driver, 'launch_robot_state_publisher')),
             # A gripper with a controller manager of its own stays out of the one of the arm.
-            'include_gripper_ros2_control': as_launch_text(not gripper_alone),
+            'include_gripper_ros2_control': as_launch_text(with_gripper and not gripper_alone),
         })]),
     ]
     if gripper_alone:
@@ -123,5 +130,5 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     arguments = declare_arguments(
         control_config('bringup'), 'launch_arguments',
-        choices={'ur_type': ur_types(), 'onrobot_type': gripper_names(), 'cell': cell_names()})
+        choices={'ur_type': ur_types(), 'onrobot_type': tool_names(), 'cell': cell_names()})
     return LaunchDescription(arguments + [OpaqueFunction(function=launch_setup)])

@@ -13,10 +13,10 @@ from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from onrobot_description.config_loader import package_file, require
-from onrobot_description.grippers import gripper_names
 from onrobot_description.launch_arguments import declare_arguments
-from ur_onrobot_moveit_config.parameters import load_file, moveit_config, PACKAGE
-from ur_onrobot_moveit_config.parameters import robot_description, semantic_description
+from ur_onrobot_description.description_command import tool_names
+from ur_onrobot_moveit_config.parameters import load_file, moveit_config, moveit_controllers
+from ur_onrobot_moveit_config.parameters import PACKAGE, robot_description, semantic_description
 from ur_workspace_description.cells import cell_names
 
 
@@ -35,11 +35,7 @@ def launch_setup(context, *args, **kwargs):
     for pipeline, key in pipelines.items():
         planning[pipeline] = load_file(config, key)
 
-    # MoveIt sends its trajectories to the controller marked as default: the one asked for.
-    controllers = load_file(config, 'moveit_controllers')
-    section = controllers[require(config, 'controller_manager_section')]
-    for controller in require(config, 'arm_controllers'):
-        section[controller]['default'] = controller == values['trajectory_controller']
+    controllers = moveit_controllers(config, values)
 
     joint_states = [('joint_states', values['joint_states_topic']),
                     ('/joint_states', values['joint_states_topic'])]
@@ -62,5 +58,5 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     arguments = declare_arguments(
         moveit_config(), 'launch_arguments',
-        choices={'onrobot_type': gripper_names(), 'cell': cell_names()})
+        choices={'onrobot_type': tool_names(), 'cell': cell_names()})
     return LaunchDescription(arguments + [OpaqueFunction(function=launch_setup)])

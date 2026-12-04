@@ -11,8 +11,8 @@ import json
 import sys
 
 from onrobot_description.config_loader import ConfigError
-from onrobot_description.grippers import gripper_names
 from ur_onrobot_control.selector import RESULT_KEYS
+from ur_onrobot_description.description_command import tool_names
 from ur_workspace_description.cells import cell_names
 from ur_workspace_description.robot_addresses import cell_addresses, load_addresses
 
@@ -25,7 +25,7 @@ def main():
     arguments = parser.parse_args()
 
     from ur_onrobot_control.selector.app import CellSelector
-    options = {'cells': {cell: [] for cell in cell_names()}, 'grippers': gripper_names(),
+    options = {'cells': {cell: [] for cell in cell_names()}, 'grippers': tool_names(),
                'addresses_problem': ''}
     try:  # the simulation can be launched without the addresses of the robots
         content = load_addresses()

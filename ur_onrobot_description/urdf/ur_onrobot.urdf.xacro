@@ -3,7 +3,7 @@
 
     <!-- A UR arm with an OnRobot gripper standing in a cell. The cell (config/cells/<cell>.yaml of
          ur_workspace_description) gives the furniture around the robot, if any, and how the robot base is
-         turned. Every argument but tf_prefix and ip_address is required; the launch files build the whole
+         turned. With onrobot_type equal to no_gripper the flange is bare: the description ends at tool0. Every argument but tf_prefix and ip_address is required; the launch files build the whole
          command with ur_onrobot_description.description_command, from configuration files. ip_address is the
          Compute Box of the gripper, needed only by a real gripper over tcp. -->
     <xacro:arg name="tf_prefix" default=""/>
@@ -26,6 +26,7 @@
         robot_ip="$(arg robot_ip)"
         ur_type="$(arg ur_type)"
         onrobot_type="$(arg onrobot_type)"
+        with_gripper="${'$(arg onrobot_type)' != '$(arg no_gripper)'}"
         tf_prefix="$(arg tf_prefix)"
         use_fake_hardware="$(arg use_fake_hardware)"
         cable_connector="${cell['robot']['cable_connector']}"

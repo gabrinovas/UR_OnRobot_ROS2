@@ -13,7 +13,9 @@ from launch.substitutions import Command
 from onrobot_description.config_loader import require
 from onrobot_description.grippers import gripper_names
 import pytest
-from ur_onrobot_description.description_command import description_name, robot_description_command
+from ur_onrobot_description.description_command import description_name, has_gripper
+from ur_onrobot_description.description_command import no_gripper, robot_description_command
+from ur_onrobot_description.description_command import tool_names
 from ur_workspace_description.cells import cell_names, load_cell
 
 
@@ -37,6 +39,21 @@ def test_every_cell_and_gripper_gives_a_description(cell, gripper):
     assert ('table_top' in links) == has_furniture
     assert {block.attrib['name'] for block in root.findall('ros2_control')} == {
         'ur5e', 'OnRobotGripper'}
+
+
+@pytest.mark.parametrize('cell', cell_names())
+def test_a_bare_flange_has_no_gripper_link_no_gripper_hardware_and_no_cable(cell):
+    assert tool_names() == gripper_names() + [no_gripper()]
+    assert not has_gripper(no_gripper()) and all(has_gripper(name) for name in gripper_names())
+    root = generate(cell, no_gripper())
+    links = {link.attrib['name'] for link in root.findall('link')}
+    assert {'world', 'base_link', 'flange', 'tool0'} <= links
+    assert not {name for name in links if 'onrobot' in name or 'finger' in name
+                or name.startswith('cable_connector') or name == 'gripper_tcp'}
+    assert ('table_top' in links) == (require(load_cell(cell), 'environment') is not None)
+    assert [block.attrib['name'] for block in root.findall('ros2_control')] == ['ur5e']
+    children = {joint.find('child').attrib['link'] for joint in root.findall('joint')}
+    assert links - children == {'world'}  # one tree: nothing hangs from a link that is gone
 
 
 def test_the_gripper_hardware_can_be_left_out():

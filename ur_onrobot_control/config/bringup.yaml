@@ -15,7 +15,7 @@ launch_arguments:
     description: Model of the UR robot.
   onrobot_type:
     default: 2fg7
-    description: OnRobot gripper on the flange.
+    description: OnRobot gripper on the flange, or none for a bare flange (nothing of a gripper is started).
   robot_ip:
     default: ''
     description: >-

@@ -74,6 +74,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_configuration test/test_configuration.py)
   ament_add_pytest_test(test_source_rules test/test_source_rules.py)
   add_launch_test(test/test_cell_bringup.launch.py)
+  add_launch_test(test/test_bare_flange_bringup.launch.py)
 endif()
 
 ament_package()

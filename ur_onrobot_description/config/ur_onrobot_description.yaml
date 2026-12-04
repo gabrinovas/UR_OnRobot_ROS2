@@ -12,13 +12,17 @@ description:
   input_recipe: {package: ur_robot_driver, file: resources/rtde_input_recipe.txt}
   output_recipe: {package: ur_robot_driver, file: resources/rtde_output_recipe.txt}
 
+# Value of onrobot_type that means a bare flange: no gripper in the description, in the semantic description
+# nor among the drivers (a calibration board bolted to the flange, for example).
+no_gripper: none
+
 view_launch_arguments:                  # arguments of launch/view_robot.launch.py
   ur_type:
     default: ur5e
     description: Model of the UR robot (a folder of ur_description/config).
   onrobot_type:
     default: 2fg7
-    description: OnRobot gripper on the flange.
+    description: OnRobot gripper on the flange, or the value of no_gripper for a bare flange.
   cell:
     default: basic
     description: Cell the robot stands in.

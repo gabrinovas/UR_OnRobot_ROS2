@@ -13,10 +13,9 @@ from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from onrobot_description.config_loader import package_file, require
-from onrobot_description.grippers import gripper_names
 from onrobot_description.launch_arguments import as_launch_text, declare_arguments
 from ur_onrobot_description.description_command import description_config
-from ur_onrobot_description.description_command import robot_description_command
+from ur_onrobot_description.description_command import robot_description_command, tool_names
 from ur_workspace_description.cells import cell_names
 from ur_workspace_description.robot_addresses import settings
 
@@ -48,5 +47,5 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     arguments = declare_arguments(
         description_config(), 'view_launch_arguments',
-        choices={'onrobot_type': gripper_names(), 'cell': cell_names()})
+        choices={'onrobot_type': tool_names(), 'cell': cell_names()})
     return LaunchDescription(arguments + [OpaqueFunction(function=launch_setup)])

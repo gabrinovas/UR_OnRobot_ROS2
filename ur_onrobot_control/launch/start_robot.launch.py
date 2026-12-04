@@ -17,10 +17,10 @@ import sys
 from launch import LaunchDescription
 from launch.actions import LogInfo, OpaqueFunction, Shutdown
 from onrobot_description.config_loader import ConfigError
-from onrobot_description.grippers import gripper_names
 from onrobot_description.launch_arguments import declare_arguments
 from ur_onrobot_control.config import control_config, include, is_true, launch_values, PACKAGE
 from ur_onrobot_control.config import ur_types
+from ur_onrobot_description.description_command import tool_names
 from ur_workspace_description.cells import cell_names
 
 
@@ -48,7 +48,7 @@ def launch_setup(context, *args, **kwargs):
 
 def generate_launch_description():
     config = control_config('bringup')
-    choices = {'ur_type': ur_types(), 'onrobot_type': gripper_names(), 'cell': cell_names()}
+    choices = {'ur_type': ur_types(), 'onrobot_type': tool_names(), 'cell': cell_names()}
     arguments = declare_arguments(config, 'launch_arguments', choices=choices)
     arguments += declare_arguments(config, 'selector_launch_arguments')
     return LaunchDescription(arguments + [OpaqueFunction(function=launch_setup)])

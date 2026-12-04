@@ -50,7 +50,7 @@ ros2 launch ur_onrobot_control start_robot.launch.py
 | `use_fake_hardware` | `true` simulated arm and gripper, `false` the real robot |
 | `cell` | cell the robot stands in: `basic`, `left`, `right` (the files in `ur_workspace_description/config/cells`) |
 | `ur_type` | model of the robot (the files in `ur_onrobot_control/config/update_rate`) |
-| `onrobot_type` | gripper: `2fg7`, `3fg15`, `vgc10` |
+| `onrobot_type` | gripper: `2fg7`, `3fg15`, `vgc10`; or `none` for a bare flange (see below) |
 | `robot_ip` | address of the real robot; empty chooses among the addresses of the cell (see "Robot addresses") |
 | `tf_prefix` | prefix of the joint names |
 | `launch_onrobot` | run the gripper in a controller manager of its own (`/onrobot`) |
@@ -166,6 +166,15 @@ tables and a conveyor) needs nothing else: it gives the positions. A cell with o
 also brings its own environment file (a xacro with a macro `cell_environment`) and its file of collision pairs
 for MoveIt, and names both in its YAML. No launch file or description has to be edited: they list the files
 of that folder. The address of its robot goes in the robot addresses file.
+
+### A bare flange
+
+`onrobot_type:=none` is the arm with nothing on its flange (a calibration board bolted to it, for example). The
+description and the semantic description end at `tool0`, the planning group `ur_manipulator` has `tool0` as its
+tip and there is no `gripper` group; the bringup starts no gripper driver and MoveIt lists no gripper
+controller. The bringup, `ur_control`, `start_robot`, the MoveIt launch and `view_robot` take it. The safety
+watchdog and Servo need a gripper: `launch_watchdog:=true` with a bare flange fails at once. The value is
+`no_gripper` in `ur_onrobot_description/config/ur_onrobot_description.yaml`.
 
 ### Adding a gripper
 
