@@ -6,6 +6,8 @@
     <xacro:include filename="$(find onrobot_driver)/urdf/onrobot_ros2_control.xacro"/>
 
     <!-- A UR arm with an OnRobot gripper on its flange. Every parameter is required.
+         with_gripper: false leaves the flange bare: no gripper links, no gripper hardware and no cable
+         connectors, whatever the parameters of the gripper say.
          include_gripper_ros2_control: false when the gripper runs in a controller manager of its own, so that
          its hardware is not loaded into the controller manager of the arm.
          cable_connector: add two collision spheres where the gripper cable comes out. -->
@@ -15,6 +17,7 @@
         robot_ip
         ur_type
         onrobot_type
+        with_gripper
         tf_prefix
         use_fake_hardware
         cable_connector
@@ -51,55 +54,57 @@
             <xacro:insert_block name="origin" />
         </xacro:ur_robot>
 
-        <xacro:onrobot onrobot_type="${onrobot_type}" prefix="${tf_prefix}"/>
-        <xacro:if value="${include_gripper_ros2_control}">
-            <xacro:onrobot_ros2_control
-                onrobot_type="${onrobot_type}"
-                prefix="${tf_prefix}"
-                use_fake_hardware="${use_fake_hardware}"
-                use_mock_hardware="false"
-                connection_type="${connection_type}"
-                device="${device}"
-                ip_address="${ip_address}"
-                port="${port}"
-                device_address="${device_address}"
-            />
-        </xacro:if>
+        <xacro:if value="${with_gripper}">
+            <xacro:onrobot onrobot_type="${onrobot_type}" prefix="${tf_prefix}"/>
+            <xacro:if value="${include_gripper_ros2_control}">
+                <xacro:onrobot_ros2_control
+                    onrobot_type="${onrobot_type}"
+                    prefix="${tf_prefix}"
+                    use_fake_hardware="${use_fake_hardware}"
+                    use_mock_hardware="false"
+                    connection_type="${connection_type}"
+                    device="${device}"
+                    ip_address="${ip_address}"
+                    port="${port}"
+                    device_address="${device_address}"
+                />
+            </xacro:if>
 
-        <joint name="${tf_prefix}onrobot_base_link_joint" type="fixed">
-            <parent link="${tf_prefix}tool0"/>
-            <child link="${tf_prefix}onrobot_base_link"/>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-        </joint>
-
-        <xacro:if value="${cable_connector}">
-            <link name="${tf_prefix}cable_connector_0">
-                <collision>
-                <geometry>
-                    <sphere radius="0.03"/>
-                </geometry>
+            <joint name="${tf_prefix}onrobot_base_link_joint" type="fixed">
+                <parent link="${tf_prefix}tool0"/>
+                <child link="${tf_prefix}onrobot_base_link"/>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
-                </collision>
-            </link>
-            <joint name="${tf_prefix}cable_connector_0_joint" type="fixed">
-                <parent link="${tf_prefix}onrobot_base_link"/>
-                <child link="${tf_prefix}cable_connector_0"/>
-                <origin xyz="0 -0.035 0.01" rpy="0 0 0"/>
             </joint>
 
-            <link name="${tf_prefix}cable_connector_1">
-                <collision>
-                <geometry>
-                    <sphere radius="0.03"/>
-                </geometry>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                </collision>
-            </link>
-            <joint name="${tf_prefix}cable_connector_1_joint" type="fixed">
-                <parent link="${tf_prefix}onrobot_base_link"/>
-                <child link="${tf_prefix}cable_connector_1"/>
-                <origin xyz="0.03 0.0 -0.03" rpy="0 0 0"/>
-            </joint>
+            <xacro:if value="${cable_connector}">
+                <link name="${tf_prefix}cable_connector_0">
+                    <collision>
+                    <geometry>
+                        <sphere radius="0.03"/>
+                    </geometry>
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    </collision>
+                </link>
+                <joint name="${tf_prefix}cable_connector_0_joint" type="fixed">
+                    <parent link="${tf_prefix}onrobot_base_link"/>
+                    <child link="${tf_prefix}cable_connector_0"/>
+                    <origin xyz="0 -0.035 0.01" rpy="0 0 0"/>
+                </joint>
+
+                <link name="${tf_prefix}cable_connector_1">
+                    <collision>
+                    <geometry>
+                        <sphere radius="0.03"/>
+                    </geometry>
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    </collision>
+                </link>
+                <joint name="${tf_prefix}cable_connector_1_joint" type="fixed">
+                    <parent link="${tf_prefix}onrobot_base_link"/>
+                    <child link="${tf_prefix}cable_connector_1"/>
+                    <origin xyz="0.03 0.0 -0.03" rpy="0 0 0"/>
+                </joint>
+            </xacro:if>
         </xacro:if>
     </xacro:macro>
 </robot>

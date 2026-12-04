@@ -9,11 +9,11 @@
 
 from launch import LaunchDescription
 from launch.actions import OpaqueFunction
-from onrobot_description.grippers import gripper_names
 from onrobot_description.launch_arguments import declare_arguments
 from ur_onrobot_control.config import control_config, ur_types
 from ur_onrobot_control.launch_parts.spawners import controller_spawners
 from ur_onrobot_control.launch_parts.ur_driver import ur_driver_nodes
+from ur_onrobot_description.description_command import tool_names
 from ur_workspace_description.cells import cell_names
 
 
@@ -25,5 +25,5 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     arguments = declare_arguments(
         control_config('ur_control'), 'launch_arguments',
-        choices={'ur_type': ur_types(), 'onrobot_type': gripper_names(), 'cell': cell_names()})
+        choices={'ur_type': ur_types(), 'onrobot_type': tool_names(), 'cell': cell_names()})
     return LaunchDescription(arguments + [OpaqueFunction(function=launch_setup)])

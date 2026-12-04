@@ -13,6 +13,7 @@ xacro arguments and the files behind them exist in one place.
 
 from launch.substitutions import FindExecutable
 from onrobot_description.config_loader import load_config, package_file, require
+from onrobot_description.grippers import gripper_names
 from onrobot_description.launch_arguments import as_launch_text
 import onrobot_driver
 from ur_workspace_description.cells import load_cell
@@ -26,6 +27,21 @@ GRIPPER_CONNECTION = ('connection_type', 'device', 'port', 'device_address')
 def description_config():
     """Return the content of config/ur_onrobot_description.yaml of this package."""
     return load_config(package_file(PACKAGE, 'config', 'ur_onrobot_description.yaml'))
+
+
+def no_gripper():
+    """Return the value of onrobot_type that means a bare flange: no gripper anywhere."""
+    return str(require(description_config(), 'no_gripper'))
+
+
+def tool_names():
+    """Return what onrobot_type may be: the available grippers, and the bare flange."""
+    return gripper_names() + [no_gripper()]
+
+
+def has_gripper(onrobot_type):
+    """Return whether a value of onrobot_type (plain text) names a gripper."""
+    return onrobot_type != no_gripper()
 
 
 def _file(entry, ur_type):
@@ -45,9 +61,10 @@ def robot_description_command(*, cell, ur_type, onrobot_type, robot_ip, use_fake
     Return the pieces of the xacro command, to be given to launch.substitutions.Command.
 
     cell and ur_type are plain text (they select files); the other values may be text or launch
-    substitutions. kinematics_parameters_file replaces the kinematics of the configuration, for a
-    robot with its own calibration. gripper_ip_address is the Compute Box of the gripper, which
-    only a real gripper over tcp needs.
+    substitutions. With onrobot_type no_gripper() the flange is bare, and what is said of the
+    gripper is not used. kinematics_parameters_file replaces the kinematics of the configuration,
+    for a robot with its own calibration. gripper_ip_address is the Compute Box of the gripper,
+    which only a real gripper over tcp needs.
     """
     config = description_config()
     files = dict(require(config, 'description'), __file__=config['__file__'])
@@ -58,6 +75,7 @@ def robot_description_command(*, cell, ur_type, onrobot_type, robot_ip, use_fake
         'cell': cell,
         'ur_type': ur_type,
         'onrobot_type': onrobot_type,
+        'no_gripper': no_gripper(),
         'robot_ip': robot_ip,
         'use_fake_hardware': use_fake_hardware,
         'tf_prefix': tf_prefix,

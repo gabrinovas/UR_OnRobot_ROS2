@@ -86,6 +86,18 @@ def test_the_watchdog_knows_how_to_hold_every_kind_of_gripper():
         assert {'hold_current_position', 'hold_position', 'hold_max_effort'} <= set(holds[kind])
 
 
+def test_a_bare_flange_is_offered_wherever_a_gripper_is_chosen_but_not_to_the_watchdog():
+    from ur_onrobot_description.description_command import no_gripper, tool_names
+    assert tool_names() == gripper_names() + [no_gripper()]
+    for launch_file in ('ur_onrobot_bringup.launch.py', 'ur_control.launch.py',
+                        'start_robot.launch.py'):
+        with open(package_file(PACKAGE, 'launch', launch_file), encoding='utf-8') as stream:
+            assert "'onrobot_type': tool_names()" in stream.read(), launch_file
+    with open(package_file(PACKAGE, 'launch', 'ur_onrobot_watchdog.launch.py'),
+              encoding='utf-8') as stream:
+        assert "'onrobot_type': gripper_names()" in stream.read()
+
+
 def test_the_cells_offered_are_the_cell_files():
     assert cell_names() == ['basic', 'left', 'right']
 

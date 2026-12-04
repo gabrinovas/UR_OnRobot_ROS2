@@ -7,7 +7,7 @@ launch_arguments:                    # launch/ur_onrobot_moveit.launch.py
     description: Model of the UR robot.
   onrobot_type:
     default: 2fg7
-    description: OnRobot gripper on the flange.
+    description: OnRobot gripper on the flange, or none for a bare flange (no gripper group).
   cell:
     default: basic
     description: Cell the robot stands in.
